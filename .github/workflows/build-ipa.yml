@@ -44,8 +44,10 @@ jobs:
       - name: Empaqueter en .ipa
         run: |
           cd build/Build/Products/Release-iphoneos
+          APP_PATH=$(find . -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App trouvée : $APP_PATH"
           mkdir Payload
-          cp -R PrepaMontBlanc.app Payload/
+          cp -R "$APP_PATH" Payload/
           zip -r PrepaMontBlanc.ipa Payload
           mkdir -p "$GITHUB_WORKSPACE/output"
           cp PrepaMontBlanc.ipa "$GITHUB_WORKSPACE/output/"
