@@ -19,7 +19,6 @@ jobs:
 
       - name: Générer le projet Xcode
         run: xcodegen generate
-        working-directory: PrepaMontBlanc
 
       - name: Compiler (sans signature)
         run: |
@@ -34,11 +33,10 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES
-        working-directory: PrepaMontBlanc
 
       - name: Empaqueter en .ipa
         run: |
-          cd PrepaMontBlanc/build/Build/Products/Release-iphoneos
+          cd build/Build/Products/Release-iphoneos
           mkdir Payload
           cp -R PrepaMontBlanc.app Payload/
           zip -r PrepaMontBlanc.ipa Payload
