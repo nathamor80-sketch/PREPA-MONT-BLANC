@@ -1,0 +1,53 @@
+name: Build unsigned IPA
+
+# Compile l'app sur un runner macOS gratuit de GitHub Actions (aucun Mac requis de ton côté).
+# Le build n'est PAS signé : c'est Sideloadly (gratuit, sur ton PC Windows) qui signera
+# et installera l'app sur ton iPhone avec ton Apple ID gratuit.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate
+        working-directory: PrepaMontBlanc
+
+      - name: Compiler (sans signature)
+        run: |
+          xcodebuild clean build \
+            -project PrepaMontBlanc.xcodeproj \
+            -scheme PrepaMontBlanc \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+        working-directory: PrepaMontBlanc
+
+      - name: Empaqueter en .ipa
+        run: |
+          cd PrepaMontBlanc/build/Build/Products/Release-iphoneos
+          mkdir Payload
+          cp -R PrepaMontBlanc.app Payload/
+          zip -r PrepaMontBlanc.ipa Payload
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp PrepaMontBlanc.ipa "$GITHUB_WORKSPACE/output/"
+
+      - name: Publier l'IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrepaMontBlanc-ipa
+          path: output/PrepaMontBlanc.ipa
+          retention-days: 30
